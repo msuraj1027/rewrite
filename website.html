@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Builder</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 1rem 2rem;
+      background-color: #1c2230;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+    }
+
+    h1 {
+      font-style: italic;
+      font-weight: 400;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    h3 {
+      font-size: 0.95rem;
+      margin: 1rem 0 0.5rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+    }
+
+    input, textarea {
+      background-color: transparent;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 8px;
+      color: white;
+      width: 100%;
+      margin-bottom: 0.5rem;
+      font-size: 12px;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem; /* reduce horizontal & vertical space */
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 120px; /* reduce this to shrink individual fields */
+      max-width: 200px;  /* optional: limit how wide a field can go */
+    }
+
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px 8px;
+      font-size: 12px;
+      border: 1px solid gray;
+      border-radius: 4px;
+      background-color: transparent;
+      color: white;
+    }
+
+
+    .section {
+      margin-bottom: 1.5rem;
+    }
+
+    .experience-fields {
+      display: none;
+      /* border: 1px dashed gray; */
+      padding: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .experience-fields.active {
+      display: block;
+    }
+
+    .experience-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .experience-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.5rem;
+    }
+
+    .experience-grid textarea {
+      grid-column: span 6;
+      resize: vertical;
+    }
+
+    button {
+      padding: 4px 16px;
+      background-color: transparent;
+      border: 1px solid gray;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button:hover {
+      background-color: #2c3242;
+    }
+    #addLanguage {
+    margin-top: 0.5rem;
+    padding: 2px 10px;
+    font-size: 16px;
+    background-color: transparent;
+    color: white;
+    border: 1px solid gray;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+    #addLanguage:hover {
+      background-color: #2c3242;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Build a standout resume in minutes — no design skills needed</h1>
+
+  <div class="section">
+    <h3>Personal Details</h3>
+    <div class="form-row">
+      <div class="form-group"><input placeholder="First Name" /></div>
+      <div class="form-group"><input placeholder="Last Name" /></div>
+      <div class="form-group"><input placeholder="Phone" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><input placeholder="Email" /></div>
+      <div class="form-group"><input placeholder="Portfolio" /></div>
+      <div class="form-group"><input placeholder="LinkedIn" /></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Education Details</h3>
+    <div class="form-row">
+      <div class="form-group"><input placeholder="Degree" /></div>
+      <div class="form-group"><input placeholder="Institution Name" /></div>
+      <div class="form-group"><input placeholder="City" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><input placeholder="CGPA/Percentage" /></div>
+      <div class="form-group"><input placeholder="Start Date" /></div>
+      <div class="form-group"><input placeholder="End Date" /></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Experience</h3>
+    <div class="form-row">
+      <label><input type="checkbox" id="workExp"> Work Experience</label>
+      <label><input type="checkbox" id="clinicalExp"> Clinical Experience</label>
+      <label><input type="checkbox" id="volunteerExp"> Volunteer Experience</label>
+      <label><input type="checkbox" id="researchExp"> Research Experience</label>
+    </div>
+
+    <div id="experienceContainer">
+      <!-- Experience sections will be added here -->
+    </div>
+  </div>
+
+  
+
+  <script>
+const experienceTypes = {
+  workExp: {
+    title: "Work Experience",
+    fields: [
+      ["Job Title", "Company", "City"],
+      ["Start Date", "End Date"],
+      ["Responsibilities"]
+    ]
+  },
+  clinicalExp: {
+    title: "Clinical Experience",
+    fields: [
+      ["Role", "Hospital Name", "Department"],
+      ["Duration", "City"],
+      ["Description"]
+    ]
+  },
+  volunteerExp: {
+    title: "Volunteer Experience",
+    fields: [
+      ["Activity", "Organization", "City"],
+      ["Start Date", "End Date"],
+      ["Impact Summary"]
+    ]
+  },
+  researchExp: {
+    title: "Research Experience",
+    fields: [
+      ["Project Title", "Institution", "Supervisor"],
+      ["Field", "Start Date"],
+      ["Summary"]
+    ]
+  }
+};
+
+const container = document.getElementById("experienceContainer");
+
+for (let key in experienceTypes) {
+  const section = document.createElement("div");
+  section.className = "experience-fields";
+  section.id = `section-${key}`;
+
+  const title = document.createElement("div");
+  title.className = "experience-title";
+  title.innerText = experienceTypes[key].title;
+  section.appendChild(title);
+
+  experienceTypes[key].fields.forEach((row, rowIndex) => {
+    const formRow = document.createElement("div");
+    formRow.className = "form-row";
+
+    row.forEach(field => {
+      const input = (field.toLowerCase().includes("summary") || field.toLowerCase().includes("description") || field.toLowerCase().includes("responsibilities"))
+        ? document.createElement("textarea")
+        : document.createElement("input");
+
+      input.placeholder = field;
+      input.className = "form-group";
+      input.rows = 2;
+      formRow.appendChild(input);
+    });
+
+    section.appendChild(formRow);
+  });
+
+  container.appendChild(section);
+
+  // Checkbox toggle logic
+  const checkbox = document.getElementById(key);
+  checkbox.addEventListener("change", () => {
+    section.classList.toggle("active", checkbox.checked);
+  });
+
+}
+</script>
+
+
+  <div class="section">
+    <h3>Certificated</h3>
+    <div class="form-row">
+      <div class="form-group"><input placeholder="Certificate Name" /></div>
+      <div class="form-group"><input placeholder="Date" /></div>
+      <div class="form-group"><input placeholder="Link" /></div>
+
+    </div>
+  </div>
+
+
+
+  <div class="section">
+  <h3>Languages</h3>
+  <div id="languagesContainer" class="form-row">
+    <div class="form-group">
+      <input type="text" placeholder="Language 1">
+      <input type="text" placeholder="Language 2">
+    </div>
+  </div>
+
+  <button>save</button>
+
+</body>
+</html>
+
